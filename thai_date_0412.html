@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thai Food Night // 04.12.2026</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --card-inner: #0d1117;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #ff7b72;
+      --pink: #f778ba;
+      --cyan: #79c0ff;
+      --green: #3fb950;
+      --green-bg: rgba(46, 160, 67, 0.15);
+      --purple: #d2a8ff;
+      --yellow: #e3b341;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Window Top Bar */
+    .topbar {
+      background: #010409;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .status-badge {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(227, 179, 65, 0.4);
+      background: rgba(227, 179, 65, 0.1);
+      color: var(--yellow);
+      letter-spacing: 0.4px;
+      transition: all 0.3s ease;
+    }
+
+    .status-badge.deployed {
+      border-color: rgba(63, 185, 80, 0.5);
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    /* Git Metadata */
+    .git-meta {
+      padding: 12px 18px;
+      background: rgba(1, 4, 9, 0.4);
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .git-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+    }
+
+    .branch-name {
+      color: var(--cyan);
+    }
+
+    .target-pill {
+      background: rgba(247, 120, 186, 0.15);
+      color: var(--pink);
+      border: 1px solid rgba(247, 120, 186, 0.35);
+      padding: 1px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    /* Content */
+    .content {
+      padding: 20px 18px 24px;
+    }
+
+    .sys-notice {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--purple);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+
+    .sys-title {
+      font-size: 11.5px;
+      color: var(--green);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .sys-desc {
+      font-size: 14px;
+      color: #c9d1d9;
+    }
+
+    .hl-pink { color: var(--pink); font-weight: 600; }
+    .hl-code {
+      background: rgba(110, 118, 129, 0.25);
+      color: var(--cyan);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 12.5px;
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--cyan);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    label span {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(247, 120, 186, 0.15);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .btn-deploy {
+      width: 100%;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      margin-top: 6px;
+      transition: transform 0.15s, opacity 0.2s;
+      box-shadow: 0 6px 20px rgba(236, 72, 153, 0.3);
+    }
+
+    .btn-deploy:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
+    }
+
+    .btn-deploy:active {
+      transform: translateY(0);
+    }
+
+    /* Terminal Log */
+    .terminal-box {
+      display: none;
+      background: #010409;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 12.5px;
+      color: var(--green);
+      margin-bottom: 16px;
+    }
+
+    .terminal-line {
+      margin-bottom: 4px;
+    }
+
+    /* Deployed View */
+    .deployed-section {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .success-banner {
+      background: var(--green-bg);
+      border: 1px solid rgba(63, 185, 80, 0.45);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .success-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .check-icon {
+      background: var(--green);
+      color: #010409;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 13px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .success-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .success-sub {
+      font-size: 12.5px;
+      color: #d0d7de;
+      margin-top: 2px;
+    }
+
+    .btn-edit {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-edit:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* VIP Pass Ticket */
+    .ticket {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .ticket-top-bar {
+      height: 5px;
+      background: linear-gradient(90deg, var(--pink), var(--purple), var(--cyan));
+    }
+
+    .ticket-header {
+      padding: 16px 16px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .vip-label {
+      font-size: 11px;
+      color: var(--pink);
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+
+    .event-name {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .ticket-id-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .ticket-id {
+      font-size: 12.5px;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-top: 2px;
+      text-align: right;
+    }
+
+    .ticket-body {
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-box {
+      background: #161b22;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+
+    .info-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .info-value {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .action-buttons {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-mail {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: #238636;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      transition: background 0.2s;
+    }
+
+    .btn-mail:hover {
+      background: #2ea043;
+    }
+
+    .btn-copy {
+      width: 100%;
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13.5px;
+      padding: 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-copy:hover {
+      background: #30363d;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Window Bar -->
+    <div class="topbar">
+      <div class="dots">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <div id="statusBadge" class="status-badge mono">● [STATUS: WAITING_FOR_INPUT]</div>
+    </div>
+
+    <!-- Git Branch Info -->
+    <div class="git-meta mono">
+      <div class="git-row">
+        <span>⎇ Branch:</span>
+        <span class="branch-name">feature/thai-food-date-0412</span>
+      </div>
+      <div class="git-row">
+        <span style="color: var(--pink);">♥</span>
+        <span>Target:</span>
+        <span class="target-pill">Uyên</span>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- System Notice -->
+      <div class="sys-notice">
+        <div class="sys-title mono">&gt;_ // SYSTEM NOTIFICATION • PRIORITY: HIGH</div>
+        <div class="sys-desc">
+          Hệ thống phát hiện lịch hẹn tối <span class="hl-pink">Thứ 6 (04/12/2026)</span> đang thiếu tham số địa điểm. Vui lòng cấu hình thông số bữa tối để tiến hành <span class="hl-code mono">Deploy</span> !
+        </div>
+      </div>
+
+      <!-- Configuration Form -->
+      <form id="dateForm">
+        <div class="form-group">
+          <label class="mono">1. restaurant_name <span>(Quán đồ Thái em chọn *)</span></label>
+          <input type="text" id="restaurantInput" placeholder="VD: Pitaya, Street Bangkok, Thai Kitchen..." required />
+        </div>
+
+        <div class="form-group">
+          <label class="mono">2. pickup_time <span>(Giờ đón / Giờ hẹn)</span></label>
+          <input type="text" id="timeInput" value="19:30 - Tối Thứ 6 (04/12/2026)" required />
+        </div>
+
+        <div class="form-group">
+          <label class="mono">3. menu_wishlist <span>(Món dự kiến & ghi chú)</span></label>
+          <textarea id="menuInput" placeholder="VD: Pad Thai tôm, Tom Yum, Trà sữa Thái xanh (ít cay)..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-deploy mono">🚀 DEPLOY DATE PLAN</button>
+      </form>
+
+      <!-- Terminal Compiling Animation -->
+      <div id="terminalBox" class="terminal-box mono"></div>
+
+      <!-- Deployed Result -->
+      <div id="deployedSection" class="deployed-section">
+        <div class="success-banner">
+          <div class="success-left">
+            <div class="check-icon">✓</div>
+            <div>
+              <div class="success-title mono">HTTP 200 OK • DEPLOYMENT SUCCESSFUL</div>
+              <div class="success-sub">Cấu hình buổi hẹn đã sẵn sàng! Gửi ngay cho anh nhé.</div>
+            </div>
+          </div>
+          <button type="button" id="editBtn" class="btn-edit">Sửa lại</button>
+        </div>
+
+        <!-- VIP Ticket -->
+        <div class="ticket">
+          <div class="ticket-top-bar"></div>
+          <div class="ticket-header">
+            <div>
+              <div class="vip-label mono">VIP RESERVATION PASS</div>
+              <div class="event-name">THAI FOOD NIGHT 🇹🇭 ✨</div>
+            </div>
+            <div>
+              <div class="ticket-id-label mono">TICKET ID</div>
+              <div id="ticketId" class="ticket-id mono">#UYEN-0412-8439</div>
+            </div>
+          </div>
+
+          <div class="ticket-body">
+            <div class="info-box">
+              <div class="info-label">📍 Địa điểm (Quán Thái)</div>
+              <div id="resRestaurant" class="info-value">-</div>
+            </div>
+
+            <div class="info-box">
+              <div class="info-label">🕒 Thời gian</div>
+              <div id="resTime" class="info-value">-</div>
+            </div>
+
+            <div class="info-box">
+              <div class="info-label">🍜 Món dự kiến & Ghi chú</div>
+              <div id="resMenu" class="info-value">-</div>
+            </div>
+
+            <div class="info-box">
+              <div class="info-label">💳 Thanh toán & Đưa đón</div>
+              <div class="info-value" style="color: var(--green);">Sponsored 100% by Anh (kèm tài xế riêng)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <a id="mailtoBtn" href="#" class="btn-mail">📩 Gửi Email xác nhận cho Anh</a>
+          <button type="button" id="copyBtn" class="btn-copy">📋 Copy cấu hình gửi Messenger / Zalo</button>
+        </div>
+      </div>
+
+      <div class="footer-note mono">Built with ♥ for Uyên • v2026.12.04</div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('dateForm');
+    const terminalBox = document.getElementById('terminalBox');
+    const deployedSection = document.getElementById('deployedSection');
+    const statusBadge = document.getElementById('statusBadge');
+    const editBtn = document.getElementById('editBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const mailtoBtn = document.getElementById('mailtoBtn');
+
+    let latestSummaryText = '';
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const restaurant = document.getElementById('restaurantInput').value.trim();
+      const time = document.getElementById('timeInput').value.trim();
+      const menu = document.getElementById('menuInput').value.trim() || 'Tùy tâm trạng khi tới quán ✨';
+      const randomCode = Math.floor(1000 + Math.random() * 9000);
+      const ticketCode = `#UYEN-0412-${randomCode}`;
+
+      form.style.display = 'none';
+      terminalBox.style.display = 'block';
+      terminalBox.innerHTML = '';
+
+      const logs = [
+        '> Initializing date_night_pipeline...',
+        `> Validating target: Uyên [OK]`,
+        `> Setting location = "${restaurant}"...`,
+        '> Compiling PadThai & TomYum dependencies...',
+        '> Assigning payment_gateway = Ví_Của_Anh [100%]...',
+        '> Build succeeded! Generating VIP Ticket...'
+      ];
+
+      let i = 0;
+      const interval = setInterval(() => {
+        if (i < logs.length) {
+          const line = document.createElement('div');
+          line.className = 'terminal-line';
+          line.textContent = logs[i];
+          terminalBox.appendChild(line);
+          i++;
+        } else {
+          clearInterval(interval);
+          setTimeout(() => {
+            terminalBox.style.display = 'none';
+            showTicket(restaurant, time, menu, ticketCode);
+          }, 350);
+        }
+      }, 220);
+    });
+
+    function showTicket(restaurant, time, menu, ticketCode) {
+      document.getElementById('ticketId').textContent = ticketCode;
+      document.getElementById('resRestaurant').textContent = restaurant;
+      document.getElementById('resTime').textContent = time;
+      document.getElementById('resMenu').textContent = menu;
+
+      statusBadge.textContent = '● [STATUS: 200 OK - DEPLOYED]';
+      statusBadge.classList.add('deployed');
+      deployedSection.style.display = 'block';
+
+      latestSummaryText =
+`[200 OK] THAI FOOD NIGHT CONFIRMED 🇹🇭✨
+- Ticket ID: ${ticketCode}
+- Target: Uyên & Anh
+- Địa điểm: ${restaurant}
+- Thời gian: ${time}
+- Món dự kiến: ${menu}
+- Thanh toán: Anh bao 100%`;
+
+      const subject = encodeURIComponent(`[200 OK] Chốt kèo ăn đồ Thái tối 04/12 - ${restaurant}`);
+      const body = encodeURIComponent(
+`Chào anh,
+
+Em đã Deploy xong cấu hình lịch hẹn tối Thứ 6 (04/12/2026) rồi nhé:
+
+${latestSummaryText}
+
+Nhớ qua đón em đúng giờ nha!`
+      );
+      mailtoBtn.href = `mailto:stewie2k.1411@gmail.com?subject=${subject}&body=${body}`;
+    }
+
+    editBtn.addEventListener('click', function () {
+      deployedSection.style.display = 'none';
+      form.style.display = 'block';
+      statusBadge.textContent = '● [STATUS: WAITING_FOR_INPUT]';
+      statusBadge.classList.remove('deployed');
+    });
+
+    copyBtn.addEventListener('click', function () {
+      navigator.clipboard.writeText(latestSummaryText).then(() => {
+        const originalText = copyBtn.textContent;
+        copyBtn.textContent = '✅ Đã copy! Dán gửi cho anh ngay nhé';
+        setTimeout(() => {
+          copyBtn.textContent = originalText;
+        }, 2500);
+      });
+    });
+  </script>
+</body>
+</html>
